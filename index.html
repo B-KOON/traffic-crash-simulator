@@ -116,7 +116,8 @@ const rgbeLoader = new RGBELoader(manager);
 const glbCache = {};
 function loadGLB(name){
   if (!glbCache[name]) glbCache[name] = new Promise((resolve, reject) => {
-    gltfLoader.load(REMOTE.car(name), resolve, undefined, reject);
+    gltfLoader.load(`assets/cars/${name}.glb`, resolve, undefined, () =>
+      gltfLoader.load(REMOTE.car(name), resolve, undefined, reject));
   });
   // 캐시된 씬은 복제해서 사용 (지오메트리는 spawnCar에서 다시 복제)
   return glbCache[name].then(g => ({ scene: g.scene.clone(true) }));
@@ -132,14 +133,16 @@ function loadTex(file, srgb=true){
     texStarted[file] = true;
     const apply = loaded => texRegistry.filter(r => r.file === file)
       .forEach(r => { r.t.image = loaded.image; r.t.needsUpdate = true; });
-    texLoader.load(REMOTE.tex(file), apply);
+    texLoader.load(`assets/tex/${file}.jpg`, apply, undefined, () =>
+      texLoader.load(REMOTE.tex(file), apply));
   }
   return t;
 }
 function loadHDRI(){
   return new Promise(resolve => {
     const ok = t => { t.mapping = THREE.EquirectangularReflectionMapping; resolve(t); };
-    rgbeLoader.load(REMOTE.hdri, ok, undefined, () => resolve(null));
+    rgbeLoader.load('assets/env/potsdamer_platz_2k.hdr', ok, undefined, () =>
+      rgbeLoader.load(REMOTE.hdri, ok, undefined, () => resolve(null)));
   });
 }
 
